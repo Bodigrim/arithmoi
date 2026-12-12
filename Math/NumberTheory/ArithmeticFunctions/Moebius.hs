@@ -18,7 +18,7 @@ module Math.NumberTheory.ArithmeticFunctions.Moebius
   , sieveBlockMoebius
   ) where
 
-import Control.Monad (forM_)
+import Control.Monad (forM_, when)
 import Control.Monad.ST (runST)
 import Data.Bits
 import Data.Int
@@ -136,7 +136,7 @@ sieveBlockMoebius lowIndex' len'
           l = intToWord8 $ intLog2 p .|. 1
       forM_ [offset, offset + p .. len - 1] $
         MU.unsafeModify as (+ l)
-      forM_ [offset2, offset2 + p * p .. len - 1] $ \ix ->
+      forStep offset2 (p * p) $ \ix ->
         MU.unsafeWrite as ix 0
     forM_ [0 .. len - 1] $ \ix ->
       MU.unsafeModify as (mapper ix) ix
@@ -151,6 +151,15 @@ sieveBlockMoebius lowIndex' len'
 
     highIndex :: Int
     highIndex = lowIndex + len - 1
+
+    -- Unlike [from, from + step .. len - 1], this does not overflow
+    -- when from + step exceeds maxBound, e. g., near 2^31 on 32-bit platforms.
+    forStep :: Monad m => Int -> Int -> (Int -> m ()) -> m ()
+    forStep from step f = go from
+      where
+        go ix = when (ix < len) $ do
+          f ix
+          when (len - ix > step) $ go (ix + step)
 
     -- Bit fiddling in 'mapper' is correct only
     -- if all sufficiently small (<= 191) primes has been sieved out.
