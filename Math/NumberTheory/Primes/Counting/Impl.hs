@@ -99,7 +99,7 @@ primeCount limit
       -- initialized to limit // roughs; are phis including count for one...
       forM_ [ 0 .. maxndx ] $ \ i -> do
         r <- unsafeRead mrs i; let d = fromIntegral r
-        unsafeWrite mphis i (fromIntegral $ phip2 $ divide ilimit d)
+        unsafeWrite mphis i (phip2 (ilimit `div` d))
 
       -- all work requiring modifying arrays and values done recursively here;
       -- the "partial sieving" loop with one `bp` sieving pass per loop;
@@ -184,14 +184,14 @@ primeCount limit
     -- these are exactly the remaining values in `roughs` above the "one";
     -- Note that all roughs above the first "one" element are now prime;
     -- pre-comp of all additional ones for following "pairs" calculation...
-    phi0adj = fromIntegral $ (roughssz - 2) * (roughssz - 1) `div` 2
+    phi0adj = fromIntegral (roughssz - 2) * fromIntegral (roughssz - 1) `div` (2 :: Word64)
     accum p1i !ans =
       if p1i >= roughssz - 1 then ans else -- for all roughs skipping "one"...
       let p1 = fromIntegral $ unsafeAt roughs p1i -- `p1` - first of prime pair
           qp1 = ilimit `div` p1 -- pre divide for "p1" value
           ndx = unsafeAt phindxs (toIndex (fromIntegral (qp1 `div` p1)))
           endndx = fromIntegral ndx - numbps -- last `p1` index!
-          adj = fromIntegral $ (endndx - p1i) * (numbps + p1i - 1)
+          adj = fromIntegral (endndx - p1i) * fromIntegral (numbps + p1i - 1)
           comp p2i !ac = -- `rii` is index of the second of the `roughs`
             if p2i > endndx then accum (p1i + 1) ac else -- exit if reach end index!
             let p2 = fromIntegral (unsafeAt roughs p2i) -- second rough
@@ -218,7 +218,7 @@ divide :: Word64 -> Word64 -> Int
 divide n d = fromIntegral $ n `div` d
 
 {-# INLINE phip2 #-}
-phip2 :: Int -> Int
+phip2 :: Word64 -> Word64
 phip2 x = (x + 1) `shiftR` 1    
 
 {-# INLINE toIndex #-}
