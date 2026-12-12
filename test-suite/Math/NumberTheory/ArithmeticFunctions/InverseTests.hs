@@ -94,11 +94,11 @@ totientSpecialCases1 = zipWith mkAssert (drop 1 (Inf.toList factorial)) totientC
   where
     mkAssert n m = assertEqual "should be equal" m (totientCount n)
 
-    totientCount :: Word -> Word
+    totientCount :: Natural -> Word
     totientCount = inverseTotient (const 1)
 
 -- | http://oeis.org/A055487
-totientMinFactorial :: [Word]
+totientMinFactorial :: [Natural]
 totientMinFactorial =
   [ 1
   , 3
@@ -125,11 +125,11 @@ totientSpecialCases2 = zipWith mkAssert (drop 1 (Inf.toList factorial)) totientM
   where
     mkAssert n m = assertEqual "should be equal" m (totientMin n)
 
-    totientMin :: Word -> Word
-    totientMin = unMinWord . inverseTotient MinWord
+    totientMin :: Natural -> Natural
+    totientMin = unMinNatural . inverseTotient MinNatural
 
 -- | http://oeis.org/A165774
-totientMaxFactorial :: [Word]
+totientMaxFactorial :: [Natural]
 totientMaxFactorial =
   [ 2
   , 6
@@ -156,10 +156,10 @@ totientSpecialCases3 = zipWith mkAssert (drop 1 (Inf.toList factorial)) totientM
   where
     mkAssert n m = assertEqual "should be equal" m (totientMax n)
 
-    totientMax :: Word -> Word
-    totientMax = unMaxWord . inverseTotient MaxWord
+    totientMax :: Natural -> Natural
+    totientMax = unMaxNatural . inverseTotient MaxNatural
 
-jordans5 :: [Word]
+jordans5 :: [Natural]
 jordans5 =
   [ 1
   , 31
@@ -255,11 +255,11 @@ sigmaSpecialCases1 = zipWith mkAssert (drop 1 (Inf.toList factorial)) sigmaCount
   where
     mkAssert n m = assertEqual "should be equal" m (sigmaCount n)
 
-    sigmaCount :: Word -> Word
+    sigmaCount :: Natural -> Word
     sigmaCount = inverseSigma (const 1)
 
 -- | http://oeis.org/A055488
-sigmaMinFactorial :: [Word]
+sigmaMinFactorial :: [Natural]
 sigmaMinFactorial =
   [ 5
   , 14
@@ -284,11 +284,11 @@ sigmaSpecialCases2 = zipWith mkAssert (drop 3 (Inf.toList factorial)) sigmaMinFa
   where
     mkAssert n m = assertEqual "should be equal" m (sigmaMin n)
 
-    sigmaMin :: Word -> Word
-    sigmaMin = unMinWord . inverseSigma MinWord
+    sigmaMin :: Natural -> Natural
+    sigmaMin = unMinNatural . inverseSigma MinNatural
 
 -- | http://oeis.org/A055489
-sigmaMaxFactorial :: [Word]
+sigmaMaxFactorial :: [Natural]
 sigmaMaxFactorial =
   [ 5
   , 23
@@ -313,14 +313,14 @@ sigmaSpecialCases3 = zipWith mkAssert (drop 3 (Inf.toList factorial)) sigmaMaxFa
   where
     mkAssert n m = assertEqual "should be equal" m (sigmaMax n)
 
-    sigmaMax :: Word -> Word
-    sigmaMax = unMaxWord . inverseSigma MaxWord
+    sigmaMax :: Natural -> Natural
+    sigmaMax = unMaxNatural . inverseSigma MaxNatural
 
 sigmaSpecialCase4 :: Assertion
 sigmaSpecialCase4 = assertBool "200 should be in inverseSigma(sigma(200))" $
   sigmaProperty1 $ Positive (200 :: Word)
 
-sigmas5 :: [Word]
+sigmas5 :: [Natural]
 sigmas5 =
   [ 1
   , 33

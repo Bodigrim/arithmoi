@@ -37,7 +37,7 @@ moebiusTest m n
   == sieveBlockMoebius m n
 
 moebiusSpecialCases :: [TestTree]
-moebiusSpecialCases = map (uncurry pairToTest)
+moebiusSpecialCases = map (uncurry pairToTest) $ filter fitsInt
   [ (1, 1)
   , (1, 2)
   , (208, 298)
@@ -56,8 +56,10 @@ moebiusSpecialCases = map (uncurry pairToTest)
   -- , (1157562178759482171 - 100000, 100001)
   ]
   where
-    pairToTest :: Word -> Word -> TestTree
-    pairToTest m n = testCase (show m ++ "," ++ show n) $ assertBool "should be equal" $ moebiusTest m n
+    pairToTest :: Integer -> Integer -> TestTree
+    pairToTest m n = testCase (show m ++ "," ++ show n) $ assertBool "should be equal" $ moebiusTest (fromInteger m) (fromInteger n)
+    -- 'sieveBlockMoebius' indexes the block with 'Int'.
+    fitsInt (m, n) = m + n <= toInteger (maxBound :: Int)
 
 moebiusConfig :: SieveBlockConfig Moebius
 moebiusConfig = SieveBlockConfig
