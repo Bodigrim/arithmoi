@@ -99,9 +99,11 @@ nthPrimeProperty3 (Positive n) = isPrime $ unPrime $ nthPrime n
 
 -- | Check tabulated values.
 nthPrimeSpecialCases :: [Assertion]
-nthPrimeSpecialCases = map a table
+nthPrimeSpecialCases = map a (filter fitsInt table)
   where
     a (n, m) = assertBool "nthPrime" $ n > unPrime (nthPrime (fromInteger m))
+    -- 'nthPrime' cannot handle primes beyond 'maxBound' :: 'Int'.
+    fitsInt (n, _) = n <= toInteger (maxBound :: Int)
 
 
 -- | Check that values of 'approxPrimeCount' are non-negative.
