@@ -357,20 +357,14 @@ smallFactors = \case
   where
     x <: ~(l,b) = (x:l,b)
 
-    !(Ptr smallPrimesAddr#) = smallPrimesPtr
-
     goBigNat :: BigNat# -> Int -> ([(Natural, Word)], Maybe Natural)
-    goBigNat !m i@(I# i#)
+    goBigNat !m i
       | isTrue# (bigNatSize# m ==# 1#)
       = goWord (bigNatToWord# m) i
       | i >= smallPrimesLength
       = ([], Just (NatJ# (BN# m)))
       | otherwise
-      = let p# =
-#if MIN_VERSION_base(4,16,0)
-              word16ToWord#
-#endif
-              (indexWord16OffAddr# smallPrimesAddr# i#) in
+      = let !(W# p#) = smallPrimeAt i in
       case m `bigNatQuotRemWord#` p# of
         (# mp, 0## #) ->
           let !(# k, r #) = splitOff 1 mp in
@@ -388,12 +382,8 @@ smallFactors = \case
       = if isTrue# (m# `leWord#` 4294967295##) -- 65536 * 65536 - 1
         then ([(NatS# m#, 1)], Nothing)
         else ([], Just (NatS# m#))
-    goWord m# i@(I# i#)
-      = let p# =
-#if MIN_VERSION_base(4,16,0)
-              word16ToWord#
-#endif
-              (indexWord16OffAddr# smallPrimesAddr# i#) in
+    goWord m# i
+      = let !(W# p#) = smallPrimeAt i in
       if isTrue# (m# `ltWord#` (p# `timesWord#` p#))
         then ([(NatS# m#, 1)], Nothing)
         else case m# `quotRemWord#` p# of
