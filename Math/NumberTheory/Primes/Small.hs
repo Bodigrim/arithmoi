@@ -12,18 +12,18 @@
 {-# LANGUAGE MagicHash    #-}
 
 module Math.NumberTheory.Primes.Small
-  ( smallPrimesPtr
+  ( smallPrimeAt
   , smallPrimesLength
   , smallPrimesFromTo
   ) where
 
+import Data.Bits ((.|.), unsafeShiftL)
 import GHC.Exts hiding (fromList)
 import GHC.Word
 
 smallPrimesFromTo :: Word16 -> Word16 -> [Word16]
 smallPrimesFromTo from to = go k0#
   where
-    !(Ptr smallPrimesAddr#) = smallPrimesPtr
     !(D# fromD#) = fromIntegral from
     k0#
       | from <= 5
@@ -41,7 +41,16 @@ smallPrimesFromTo from to = go k0#
       | otherwise
       = p : go (k# +# 1#)
       where
-        p = W16# (indexWord16OffAddr# smallPrimesAddr# k#)
+        p = fromIntegral (smallPrimeAt (I# k#))
+
+-- | The @i@-th entry of 'smallPrimesPtr'. The table is stored little-endian,
+-- so it is read byte by byte to get the same values on big-endian platforms.
+smallPrimeAt :: Int -> Word
+smallPrimeAt (I# i#) = byte (2# *# i#) .|. (byte (2# *# i# +# 1#) `unsafeShiftL` 8)
+  where
+    !(Ptr smallPrimesAddr#) = smallPrimesPtr
+    byte j# = fromIntegral (W8# (indexWord8OffAddr# smallPrimesAddr# j#)) :: Word
+{-# INLINE smallPrimeAt #-}
 
 -- length smallPrimes
 smallPrimesLength :: Int
